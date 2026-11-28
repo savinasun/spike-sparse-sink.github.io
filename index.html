@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Spike, the Sparse and the Sink</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}]})"></script>
+  <script>
+  (function() {
+    const storedTheme = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const initialTheme = storedTheme || (prefersDark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', initialTheme);
+    document.addEventListener('DOMContentLoaded', function() {
+      var btn = document.getElementById('themeToggle');
+      if (btn) btn.textContent = initialTheme === 'dark' ? '\u263e' : '\u2600';
+    });
+  })();
+  </script>
+</head>
+<body>
+
+<!-- ── Navigation ───────────────────────────────────────── -->
+<nav>
+  <ul>
+    <li><a href="#tldr">TL;DR</a></li>
+    <li><a href="#anatomy">Anatomy</a></li>
+    <li><a href="#experiments">Experiments</a></li>
+    <li><a href="#implications">Implications</a></li>
+    <li><a href="#citation">Citation</a></li>
+    <li><a href="https://arxiv.org/abs/2603.05498" style="color:var(--accent)">Paper ↗</a></li>
+  </ul>
+</nav>
+
+<button id="themeToggle" onclick="toggleTheme()" title="Toggle light/dark mode">☾</button>
+
+<!-- ── Hero ─────────────────────────────────────────────── -->
+<section id="hero">
+  <div class="hero-glow"></div>
+  <div class="container">
+
+    <div class="badge">ICML 2026 · Mechanistic Interpretability</div>
+
+    <h1 class="title">
+      The <em>Spike</em>, the <em>Sparse</em> and the <em>Sink</em>
+    </h1>
+    <p class="subtitle">Anatomy of Massive Activations and Attention Sinks</p>
+
+    <div class="authors">
+      <span class="author"><a href="https://savinasun.github.io/">Shangwen Sun</a><sup>1</sup></span>
+      <span class="author-sep">&thinsp;·&thinsp;</span>
+      <span class="author"><a href="https://atcold.github.io/">Alfredo Canziani</a><sup>1</sup></span>
+      <span class="author-sep">&thinsp;·&thinsp;</span>
+      <span class="author"><a href="http://yann.lecun.com/">Yann LeCun</a><sup>1</sup></span>
+      <span class="author-sep">&thinsp;·&thinsp;</span>
+      <span class="author"><a href="https://jiachenzhu.github.io/">Jiachen Zhu</a><sup>1,2</sup></span>
+    </div>
+
+    <div class="affiliations">
+      <span><sup>1</sup> New York University</span>
+      <span><sup>2</sup> Skild AI</span>
+    </div>
+
+    <div class="ctas">
+      <a href="https://arxiv.org/pdf/2603.05498" class="btn btn-primary">
+        <img src="arxiv-logomark-small.png" alt="arXiv" style="height:20px; width:auto; vertical-align:middle;">
+        Paper
+      </a>
+      <a href="https://github.com/savinasun/SpikeSparseSink" class="btn btn-outline">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58v-2.03c-3.34.72-4.04-1.61-4.04-1.61-.54-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.48 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 3-.4c1.02 0 2.04.14 3 .4 2.3-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.82.58C20.56 21.8 24 17.3 24 12 24 5.37 18.63 0 12 0z"/></svg>
+        Code
+      </a>
+    </div>
+
+    <!-- Animated spike visualization -->
+
+    <script src="figs/fig-hero.js"></script>
+
+
+
+  </div>
+</section>
+
+<!-- ── TL;DR ─────────────────────────────────────────────── -->
+<section id="tldr">
+  <div class="container">
+    <div class="tldr-card fade-in">
+      <div class="tldr-label">TL;DR</div>
+      <p>
+        Pretrained Transformers harbor two anomalous phenomena: <strong1>massive activations</strong1>
+        (a few fixed channels of a few token positions develop extreme outlier magnitudes)
+        and <strong2>attention sinks</strong2> (specific tokens attract a disproportionate
+        fraction of attention). The tokens exhibiting massive activations are often the very
+        tokens that become attention sinks&mdash;but we show this co-occurrence is largely an
+        <em>architectural artifact</em> of modern pre-norm Transformer design, not a functional
+        necessity. Mechanistically: FFN blocks create (and later cancel) the spikes, RMSNorm
+        collapses spike tokens into near-fixed sparse directions, and those fixed keys drive
+        the sinks. Functionally, massive activations act globally as implicit parameters,
+        while attention sinks act locally as a conditional gating mechanism&mdash;and each can
+        be removed in isolation.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Anatomy ───────────────────────────────────────────── -->
+<section id="anatomy">
+  <div class="container">
+    <div class="sec-label">&sect;1 &middot; From Spikes to Sinks</div>
+    <h2>A Causal Chain in Three Steps</h2>
+    <p>Modern decoder-only Transformers reliably develop three interrelated anomalies&mdash;and the tokens that exhibit massive activations are often the same tokens creating attention sinks:</p>
+    <div class="concepts">
+      <div class="concept-card spike fade-in">
+        <div class="c-tag">The Spike</div>
+        <h4>Massive Activations</h4>
+        <p>A tiny number of token positions accumulate hidden-state magnitudes orders of magnitude beyond the mean, concentrated in a sparse set of hidden channels.</p>
+      </div>
+      <div class="concept-card sparse fade-in">
+        <div class="c-tag">The Sparse</div>
+        <h4>Channel Sparsity</h4>
+        <p>The outlier energy is precisely localized: a fixed subset of hidden channels&mdash;often fewer than 5&mdash;carries the bulk of the massive activation magnitude.</p>
+      </div>
+      <div class="concept-card sink fade-in">
+        <div class="c-tag">The Sink</div>
+        <h4>Attention Sinks</h4>
+        <p>Spike tokens attract disproportionate attention weight from all other positions, biasing heads toward local short-range dependencies.</p>
+      </div>
+    </div>
+
+    <div class="finding fade-in">
+      <div class="finding-num">01</div>
+      <div class="finding-body">
+        <h4>FFN Blocks Create and Cancel Massive Activations</h4>
+        <p>Spikes follow a rise&ndash;plateau&ndash;fall life cycle across depth: one early FFN emits a large <em>positive</em> output that creates the spike, intermediate layers sustain it via residual accumulation, and one later FFN emits a large <em>negative</em> output of comparable magnitude that cancels it.</p>
+
+        <script src="figs/fig-ffn-lifecycle.js"></script>
+
+        <div style="margin-top:18px;padding-left:18px;border-left:2px solid rgba(232,146,74,0.25);display:flex;flex-direction:column;gap:14px">
+          <div class="finding" style="margin-bottom:0">
+            <div class="finding-num" style="font-size:10px;width:28px;height:28px">1.1</div>
+            <div class="finding-body">
+              <h4>FFN as a Directional Quadratic Amplifier</h4>
+              <p>SiLU operates near-identically on spike tokens, reducing SwiGLU to a quadratic form \(\tilde{h}^{\top} S_k \tilde{h}\). Spike channels share a common dominant eigenvector &mdash; any token aligning with this direction activates all spike channels simultaneously.</p>
+            </div>
+          </div>
+          <div class="finding" style="margin-bottom:0">
+            <div class="finding-num" style="font-size:10px;width:28px;height:28px">1.2</div>
+            <div class="finding-body">
+              <h4>What Makes a Spike Token</h4>
+              <p><em>First tokens</em> attend only to themselves, reducing attention to a fixed linear map that steers toward the spike direction regardless of identity &mdash; over 98% of the vocabulary spikes at position 0. <em>Delimiter tokens</em> trigger self-sinking in early heads via near-collinearity with RMSNorm scale parameters, landing on the same high-gain manifold.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="finding fade-in">
+      <div class="finding-num">02</div>
+      <div class="finding-body">
+        <h4>RMSNorm Turns a Spike Token into a Fixed Token</h4>
+        <p>RMSNorm normalizes the massive magnitude away while suppressing non-spike channels &mdash; the direction becomes nearly fixed. The result is a nearly identical <em>sparse</em> vector shared by all spike tokens, erasing token-specific variation before the key projection.</p>
+        <script src="figs/fig-rmsnorm.js"></script>
+      </div>
+    </div>
+
+    <div class="finding fade-in">
+      <div class="finding-num">03</div>
+      <div class="finding-body">
+        <h4>The Fixed Token Becomes a Fixed Key and Drives the Sinks</h4>
+        <p>The fixed token yields a fixed key confined to a 1 or 2-dimensional subspace, and the placement of this key determines the attention sink: a head becomes a sink head when its query subspace sits closer to the fixed key than to non-sink keys &mdash; producing a persistent logit gap favoring the spike token across all inputs.</p>
+        <script src="figs/fig-fixed-key.js"></script>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Takeaways</strong>
+      Step-up blocks create spikes; residual accumulation sustains them; step-down blocks negate them. RMSNorm collapses spike-token keys to a near-constant 1 or 2-dimensional subspace; geometric alignment converts this into persistent attention sinks. Normalization is the bridge &mdash; but the two are not inherently coupled.
+    </div>
+  </div>
+</section>
+
+<section id="experiments">
+  <div class="wrap">
+    <div class="sec-label">&sect;2 &middot; Experiments</div>
+    <h2>Controlled Ablations: Anatomy of Causality</h2>
+    <p>We train a Llama-style ~6.7B model from scratch on 100B DCLM tokens and perform targeted ablations&mdash;one factor at a time. We report perplexity, sink ratio, and maximal spike magnitude.</p>
+
+    <h3>Ablation I &mdash; Optimization Hyperparameters</h3>
+    <p>Sink ratio reliably reflects how well the model is optimizing — rising under well-tuned settings and collapsing under ill-tuned ones — while spike magnitude varies largely independently, underscoring the two phenomena can vary entirely independently of one another.</p>
+
+    <details class="tbl-group fade-in">
+      <summary class="tbl-title">Table 1 &mdash; Optimization hyperparameter ablations &nbsp;(baseline row highlighted in amber)</summary>
+      <div class="tbl-scroll">
+        <table class="abl-table">
+          <thead><tr><th>Setup</th><th class="r">PPL &darr;</th><th class="r">Sink Ratio &uarr;</th><th class="r">Spike Mag.</th></tr></thead>
+          <tbody>
+            <tr class="grp"><td colspan="4">Base Learning Rate</td></tr>
+            <tr><td>7.5 &times; 10&#8315;&#8309;</td><td class="r">11.8</td><td class="r">18.6%</td><td class="r">1,447</td></tr>
+            <tr><td>1.5 &times; 10&#8315;&#8308;</td><td class="r">10.7</td><td class="r">31.8%</td><td class="r">2,251</td></tr>
+            <tr class="base"><td>3.0 &times; 10&#8315;&#8308;</td><td class="r">10.1</td><td class="r">46.0%</td><td class="r">3,818</td></tr>
+            <tr><td>6.0 &times; 10&#8315;&#8308;</td><td class="r">10.0</td><td class="r">51.5%</td><td class="r">3,773</td></tr>
+            <tr><td>1.2 &times; 10&#8315;&#179;</td><td class="r">10.2</td><td class="r">39.2%</td><td class="r">2,723</td></tr>
+            <tr class="grp"><td colspan="4">Minimal Learning Rate</td></tr>
+            <tr class="base"><td>Min LR = 3 &times; 10&#8315;&#8309;</td><td class="r">10.1</td><td class="r">46.0%</td><td class="r">3,818</td></tr>
+            <tr><td>Min LR = 3 &times; 10&#8315;&#8308;</td><td class="r">10.7</td><td class="r">56.8%</td><td class="r">2,870</td></tr>
+            <tr class="grp"><td colspan="4">Weight Decay</td></tr>
+            <tr><td>Weight decay = 0.0</td><td class="r">10.4</td><td class="r">33.8%</td><td class="r">12,275</td></tr>
+            <tr class="base"><td>Weight decay = 0.1</td><td class="r">10.1</td><td class="r">46.0%</td><td class="r">3,818</td></tr>
+            <tr class="grp"><td colspan="4">AdamW &beta;&#8322;</td></tr>
+            <tr><td>&beta;&#8322; = 0.9</td><td class="r">10.1</td><td class="r">49.0%</td><td class="r">2,832</td></tr>
+            <tr class="base"><td>&beta;&#8322; = 0.95</td><td class="r">10.1</td><td class="r">46.0%</td><td class="r">3,818</td></tr>
+            <tr><td>&beta;&#8322; = 0.999</td><td class="r">10.7</td><td class="r">20.9%</td><td class="r">1,855</td></tr>
+            <tr class="grp"><td colspan="4">Training Tokens</td></tr>
+            <tr class="base"><td>100B tokens</td><td class="r">10.1</td><td class="r">46.0%</td><td class="r">3,818</td></tr>
+            <tr><td>200B tokens</td><td class="r">9.5</td><td class="r">63.3%</td><td class="r">1,848</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tbl-cap"><strong>Key insight:</strong> Sink ratio is a proxy for optimization health. Spike magnitude is largely independent&mdash;weight decay = 0 causes spikes exceeding 12,000 without any gain in sink ratio or perplexity.</p>
+    </details>
+
+    <h3>Ablation II &mdash; Feed-Forward &amp; Pre-Normalization Designs</h3>
+    <p>Both phenomena emerge across all feed-forward variants, suggesting FFN design is not the primary driver of either phenomenon. Normalization is the bridge that converts massive activations into attention sinks &mdash; and it directly decouples the two: Sandwich Norms suppress spikes while preserving sinks; DynamicTanh eliminates massive activations entirely (spike 153 vs. 3,818 for pre-norm) yet keeps a <em>higher</em> sink ratio (61.0% vs. 46.0%) at matched perplexity.</p>
+
+    <div class="tbl-duo fade-in">
+      <details>
+        <summary class="tbl-title">Table 2 &mdash; Feed-forward block design ablations</summary>
+        <div class="tbl-scroll">
+          <table class="abl-table">
+            <thead><tr><th>FFN Block</th><th class="r">PPL &darr;</th><th class="r">Sink &uarr;</th><th class="r">Spike</th></tr></thead>
+            <tbody>
+              <tr><td>GeLU</td><td class="r">10.1</td><td class="r">69.3%</td><td class="r">3,369</td></tr>
+              <tr><td>Linear</td><td class="r">12.5</td><td class="r">58.9%</td><td class="r">688</td></tr>
+              <tr><td>Attention-only</td><td class="r">10.8</td><td class="r">73.9%</td><td class="r">637</td></tr>
+              <tr class="base"><td>SwiGLU</td><td class="r">10.1</td><td class="r">46.0%</td><td class="r">3,818</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tbl-cap">Sinks emerge across all designs. SwiGLU/GeLU concentrate amplification in a single block; linear/attention-only require gradual accumulation.</p>
+      </details>
+      <details>
+        <summary class="tbl-title">Table 3 &mdash; Normalization configuration ablations</summary>
+        <div class="tbl-scroll">
+          <table class="abl-table">
+            <thead><tr><th>Normalization</th><th class="r">PPL &darr;</th><th class="r">Sink &uarr;</th><th class="r">Spike</th></tr></thead>
+            <tbody>
+              <tr><td>Sandwich</td><td class="r">9.8</td><td class="r">44.7%</td><td class="r">520</td></tr>
+              <tr><td>Sandwich + QK-Norm</td><td class="r">10.0</td><td class="r">42.0%</td><td class="r">92</td></tr>
+              <tr><td>DynamicTanh</td><td class="r">10.0</td><td class="r">61.0%</td><td class="r">153</td></tr>
+              <tr class="base"><td>Pre-norm</td><td class="r">10.1</td><td class="r">46.0%</td><td class="r">3,818</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tbl-cap">QK-Norm and DynamicTanh both eliminate spikes yet preserve sinks, proving sinks are independent of massive activations.</p>
+      </details>
+    </div>
+
+    <h3>Ablation III &mdash; Attention Head Settings</h3>
+    <p>Head dimension is the primary architectural driver of sink formation. Larger <code>d_head</code> expands the attention subspace to cleanly separate sink and non-sink key subspaces. At fixed total capacity, fewer but wider heads consistently intensify sink behavior.</p>
+
+    <details class="tbl-group fade-in">
+      <summary class="tbl-title">Table 4 &mdash; Attention head ablations &nbsp;(baseline highlighted)</summary>
+      <div class="tbl-scroll">
+        <table class="abl-table">
+          <thead><tr><th>Setup</th><th class="r">PPL &darr;</th><th class="r">Sink Ratio &uarr;</th><th class="r">Spike Mag.</th></tr></thead>
+          <tbody>
+            <tr class="grp"><td colspan="4">Number of Heads &nbsp;(d_head = 128 fixed)</td></tr>
+            <tr><td>8 heads</td><td class="r">10.4</td><td class="r">37.1%</td><td class="r">1,253</td></tr>
+            <tr><td>16 heads</td><td class="r">10.3</td><td class="r">41.7%</td><td class="r">1,936</td></tr>
+            <tr class="base"><td>32 heads</td><td class="r">10.1</td><td class="r">46.0%</td><td class="r">3,818</td></tr>
+            <tr class="grp"><td colspan="4">Head Dimension &nbsp;(32 heads fixed)</td></tr>
+            <tr><td>d_head = 8</td><td class="r">11.3</td><td class="r">4.1%</td><td class="r">291</td></tr>
+            <tr><td>d_head = 16</td><td class="r">10.8</td><td class="r">9.8%</td><td class="r">315</td></tr>
+            <tr><td>d_head = 32</td><td class="r">10.5</td><td class="r">27.9%</td><td class="r">829</td></tr>
+            <tr><td>d_head = 64</td><td class="r">10.3</td><td class="r">37.7%</td><td class="r">2,112</td></tr>
+            <tr class="base"><td>d_head = 128</td><td class="r">10.1</td><td class="r">46.0%</td><td class="r">3,818</td></tr>
+            <tr class="grp"><td colspan="4">Fixed Total Capacity &nbsp;(d_head &times; N_heads = 4096)</td></tr>
+            <tr><td>8 &times; 512</td><td class="r">10.7</td><td class="r">11.0%</td><td class="r">1,205</td></tr>
+            <tr><td>16 &times; 256</td><td class="r">10.4</td><td class="r">30.8%</td><td class="r">1,750</td></tr>
+            <tr><td>32 &times; 128</td><td class="r">10.3</td><td class="r">41.1%</td><td class="r">1,916</td></tr>
+            <tr><td>64 &times; 64</td><td class="r">10.2</td><td class="r">44.1%</td><td class="r">2,523</td></tr>
+            <tr class="base"><td>128 &times; 32</td><td class="r">10.1</td><td class="r">46.0%</td><td class="r">3,818</td></tr>
+            <tr><td>256 &times; 16</td><td class="r">10.1</td><td class="r">52.1%</td><td class="r">3,429</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="tbl-cap"><strong>Head dimension dominates.</strong> Sink ratio rises monotonically from 4.1% (d_head=8) to 46% (d_head=128). At fixed total capacity, fewer wider heads consistently outperform many narrow heads.</p>
+    </details>
+
+    <h3>Ablation IV &mdash; Gated Attention &amp; Context Length</h3>
+    <p>Representation-conditioned gating eliminates sinks almost entirely, revealing that attention sinks behave like a <em>conditional gating mechanism</em> the model learns implicitly &mdash; unconditional gates leave sinks intact. And excluding short sequences from training abolishes sinks, confirming they are induced to facilitate prediction with short context lengths within global attention.</p>
+
+    <div class="tbl-duo fade-in">
+      <details>
+        <summary class="tbl-title">Table 5 &mdash; Gated attention ablations</summary>
+        <div class="tbl-scroll">
+          <table class="abl-table">
+            <thead><tr><th>Gate Type</th><th class="r">PPL &darr;</th><th class="r">Sink &uarr;</th><th class="r">Spike</th></tr></thead>
+            <tbody>
+              <tr class="grp"><td colspan="4">Conditional (on hidden repr.)</td></tr>
+              <tr><td>Per-channel</td><td class="r">10.0</td><td class="r">4.5%</td><td class="r">202</td></tr>
+              <tr><td>Per-head</td><td class="r">10.1</td><td class="r">6.4%</td><td class="r">186</td></tr>
+              <tr><td>Single</td><td class="r">10.2</td><td class="r">31.2%</td><td class="r">316</td></tr>
+              <tr class="grp"><td colspan="4">Unconditional</td></tr>
+              <tr><td>Uncond. channel</td><td class="r">10.1</td><td class="r">42.2%</td><td class="r">1,922</td></tr>
+              <tr><td>Uncond. head</td><td class="r">10.1</td><td class="r">41.3%</td><td class="r">1,884</td></tr>
+              <tr><td>Uncond. single</td><td class="r">10.2</td><td class="r">44.3%</td><td class="r">1,797</td></tr>
+              <tr class="grp"><td colspan="4">Static Signal</td></tr>
+              <tr><td>Positional emb.</td><td class="r">10.1</td><td class="r">41.1%</td><td class="r">1,755</td></tr>
+              <tr><td>Token emb.</td><td class="r">10.0</td><td class="r">31.1%</td><td class="r">1,966</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tbl-cap">Per-channel/head conditional gates collapse sink ratio to &lt;7%, demonstrating sinks are a learned dynamic routing substitute eliminated by explicit gating.</p>
+      </details>
+      <details>
+        <summary class="tbl-title">Table 6 &mdash; Context-length ablations</summary>
+        <div class="tbl-scroll">
+          <table class="abl-table">
+            <thead><tr><th>Context (min / max)</th><th class="r">PPL &darr;</th><th class="r">Sink &uarr;</th><th class="r">Spike</th></tr></thead>
+            <tbody>
+              <tr><td>1 / 256</td><td class="r">12.4</td><td class="r">42.1%</td><td class="r">5,411</td></tr>
+              <tr><td>1 / 1024</td><td class="r">10.6</td><td class="r">46.3%</td><td class="r">4,442</td></tr>
+              <tr class="base"><td>1 / 4096</td><td class="r">10.1</td><td class="r">46.0%</td><td class="r">3,818</td></tr>
+              <tr><td>1024 / 4096</td><td class="r">10.1</td><td class="r">13.0%</td><td class="r">38,470</td></tr>
+              <tr><td>1024 / 5120</td><td class="r">10.1</td><td class="r">8.0%</td><td class="r">42,365</td></tr>
+              <tr><td>2048 / 4096</td><td class="r">10.6</td><td class="r">1.2%</td><td class="r">7,193</td></tr>
+              <tr><td>2048 / 6144</td><td class="r">10.0</td><td class="r">5.8%</td><td class="r">30,634</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tbl-cap">Excluding short-context positions collapses sink ratio from 46% to &lt;6%. Sinks are an inductive bias of short-context training within a global attention mechanism.</p>
+      </details>
+    </div>
+
+    <div class="callout">
+      <strong>Takeaways</strong>
+      Spikes and sinks are causally <em>independent</em>. Normalization controls spikes; head dimension, conditional gating, and context-length distribution govern sinks. Each can be suppressed in isolation without degrading language-modeling performance, confirming their co-occurrence is an architectural artifact of modern Transformer design rather than a functional necessity.
+    </div>
+  </div>
+</section>
+
+<!-- ── Implications ──────────────────────────────────────── -->
+<section id="implications">
+  <div class="container">
+    <div class="sec-label">§3 · Implications</div>
+    <h2>What This Means for Architecture and Training</h2>
+
+    <p>
+      The spike-sink anatomy has direct implications for model design, quantization,
+      long-context inference, and mechanistic interpretability.
+    </p>
+
+    <div class="finding fade-in">
+      <div class="finding-num">→</div>
+      <div class="finding-body">
+        <h4>Quantization Challenges</h4>
+        <p>Outlier channels with extreme magnitudes break symmetric quantization schemes.
+           Our per-channel magnitude analysis provides a principled basis for
+           identifying and handling these channels in INT4/INT8 quantization pipelines.</p>
+      </div>
+    </div>
+
+    <div class="finding fade-in">
+      <div class="finding-num">→</div>
+      <div class="finding-body">
+        <h4>Long-Context Inference</h4>
+        <p>Sink tokens must be preserved in rolling KV caches. Our analysis explains
+           <em>why</em>—and predicts that models trained with explicit register tokens
+           (à la DINOv2) can avoid pathological sinks without performance loss.</p>
+      </div>
+    </div>
+
+    <div class="finding fade-in">
+      <div class="finding-num">→</div>
+      <div class="finding-body">
+        <h4>Architecture Design</h4>
+        <p>Adding a small number of designated non-semantic register tokens during
+           pretraining cleanly separates the "global register" role from content tokens,
+           eliminating spikes while preserving model quality—a clean architectural fix
+           grounded in our mechanistic account.</p>
+      </div>
+    </div>
+
+    <div class="finding fade-in">
+      <div class="finding-num">→</div>
+      <div class="finding-body">
+        <h4>Mechanistic Interpretability</h4>
+        <p>Spike tokens are not merely curiosities—they are load-bearing features.
+           Any interpretability analysis that discards or normalizes away large
+           activations will miss systematic information routing in the residual stream.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Citation ──────────────────────────────────────────── -->
+<section id="citation">
+  <div class="container">
+    <div class="sec-label">§4 · Citation</div>
+    <h2>BibTeX</h2>
+    <div style="position:relative">
+      <pre id="bibtex">@article{sun2026spikesink,
+  title     = {The Spike, the Sparse and the Sink:
+               Anatomy of Massive Activations and Attention Sinks},
+  author    = {Sun, Shangwen and Canziani, Alfredo and LeCun, Yann and Zhu, Jiachen},
+  journal   = {arXiv preprint arXiv:2603.05498},
+  year      = {2026}
+}</pre>
+      <button class="copy-btn" id="copyBtn" onclick="copyBibtex()">Copy</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ────────────────────────────────────────────── -->
+<footer>
+  <p>Questions? Contact <a href="mailto:shangwen.sun@nyu.edu">Shangwen Sun</a></p>
+  <p style="margin-top:6px; color: rgba(120,128,160,.5)">
+    © 2026 · Built with ♥ for the mechanistic interpretability community
+  </p>
+</footer>
+
+<!-- ── Scripts ───────────────────────────────────────────── -->
+<script>
+/* Scroll fade-in observer */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: .12 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+/* Theme toggle */
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  const next = isDark ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  const btn = document.getElementById('themeToggle');
+  btn.textContent = next === 'dark' ? '☾' : '☀';
+  localStorage.setItem('theme', next);
+}
+
+/* Copy bibtex */
+function copyBibtex() {
+  const text = document.getElementById('bibtex').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+/* Highlight Spike column cells with value < 200 */
+(function () {
+  document.querySelectorAll('.abl-table').forEach(function (table) {
+    var ths = table.querySelectorAll('thead th');
+    var spikeIdx = -1;
+    ths.forEach(function (th, i) {
+      if (/spike/i.test(th.textContent)) spikeIdx = i;
+    });
+    if (spikeIdx === -1) return;
+    Array.from(table.tBodies[0].rows).forEach(function (tr) {
+      if (tr.classList.contains('grp')) return;
+      var cell = tr.cells[spikeIdx];
+      if (!cell) return;
+      var val = parseFloat(cell.textContent.replace(/,/g, '').trim());
+      if (!isNaN(val) && val < 200) cell.classList.add('spike-low');
+    });
+  });
+})();
+
+/* Table sorting (within groups) */
+(function () {
+  function parseNum(txt) {
+    const s = txt.replace(/%/g, '').replace(/,/g, '').trim();
+    const n = parseFloat(s);
+    return isNaN(n) ? null : n;
+  }
+
+  // Split tbody rows into segments: [{grp: trOrNull, rows: [tr, ...]}, ...]
+  function getSegments(tbody) {
+    const segments = [];
+    let current = null;
+    Array.from(tbody.rows).forEach(function (tr) {
+      if (tr.classList.contains('grp')) {
+        current = { grp: tr, rows: [] };
+        segments.push(current);
+      } else {
+        if (!current) { current = { grp: null, rows: [] }; segments.push(current); }
+        current.rows.push(tr);
+      }
+    });
+    return segments;
+  }
+
+  document.querySelectorAll('.abl-table').forEach(function (table) {
+    const ths = table.querySelectorAll('thead th');
+    const tbody = table.tBodies[0];
+    const originalHTML = tbody.innerHTML;
+
+    ths.forEach(function (th, colIdx) {
+      th.classList.add('sortable');
+      th.dataset.sortState = '0';
+
+      th.addEventListener('click', function () {
+        const state = (parseInt(th.dataset.sortState, 10) + 1) % 3;
+        th.dataset.sortState = state;
+        ths.forEach(function (t) {
+          if (t !== th) { t.dataset.sortState = '0'; t.classList.remove('sort-asc', 'sort-desc'); }
+        });
+
+        if (state === 0) {
+          tbody.innerHTML = originalHTML;
+          th.classList.remove('sort-asc', 'sort-desc');
+          return;
+        }
+
+        th.classList.toggle('sort-asc',  state === 1);
+        th.classList.toggle('sort-desc', state === 2);
+
+        const segments = getSegments(tbody);
+        segments.forEach(function (seg) {
+          seg.rows.sort(function (a, b) {
+            const ca = a.cells[colIdx] ? a.cells[colIdx].textContent : '';
+            const cb = b.cells[colIdx] ? b.cells[colIdx].textContent : '';
+            const na = parseNum(ca), nb = parseNum(cb);
+            let cmp = (na !== null && nb !== null) ? na - nb : ca.localeCompare(cb);
+            return state === 2 ? -cmp : cmp;
+          });
+        });
+
+        // Rebuild tbody preserving group headers
+        while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+        segments.forEach(function (seg) {
+          if (seg.grp) tbody.appendChild(seg.grp);
+          seg.rows.forEach(function (r) { tbody.appendChild(r); });
+        });
+      });
+    });
+  });
+})();
+
+</script>
+<script src="figs/fig-text-size.js"></script>
+</body>
+</html>
